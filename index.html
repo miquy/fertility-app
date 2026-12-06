@@ -1,397 +1,913 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0D7B8A">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Fertilité">
-<title>Nutrition Fertilité · Miquy</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #FDFAF5; min-height: 100vh; max-width: 520px; margin: 0 auto; padding-bottom: 80px; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Miquy Daily</title>
 
-  /* HEADER */
-  .header { background: linear-gradient(135deg, #0D7B8A 0%, #0A5F6C 100%); padding: 24px 20px 20px; color: white; }
-  .header-eyebrow { font-size: 11px; letter-spacing: 2px; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase; }
-  .header-title { font-size: 22px; font-weight: 700; line-height: 1.2; }
-  .header-sub { font-size: 13px; opacity: 0.85; margin-top: 4px; }
-  .header-stats { margin-top: 16px; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-around; }
-  .stat { text-align: center; }
-  .stat-val { font-size: 16px; font-weight: 700; }
-  .stat-label { font-size: 11px; opacity: 0.8; }
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1a5c6e">
 
-  /* NAV */
-  .nav { background: white; border-bottom: 1px solid #E8E0D5; padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; position: sticky; top: 0; z-index: 10; scrollbar-width: none; }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav-btn { padding: 8px 14px; border-radius: 20px; border: none; background: transparent; color: #666; font-size: 13px; cursor: pointer; white-space: nowrap; transition: all 0.2s; font-weight: 400; }
-  .nav-btn.active { color: white; font-weight: 600; }
+  <!-- iOS PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Miquy Daily">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 
-  /* CONTENT */
-  .content { padding: 16px; }
-  .section { display: none; }
-  .section.active { display: block; }
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap">
 
-  /* WEEK TABS */
-  .week-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .week-tabs::-webkit-scrollbar { display: none; }
-  .week-btn { padding: 8px 14px; border-radius: 20px; border: none; cursor: pointer; font-size: 13px; white-space: nowrap; flex-shrink: 0; transition: all 0.2s; color: #666; background: #F0EBE3; font-weight: 400; }
-  .week-btn.active { color: white; font-weight: 700; }
+  <style>
+/* ─── DESIGN TOKENS ───────────────────────────────────────────────────── */
+:root {
+  --bg:         #f5f3ef;
+  --bg-card:    #ffffff;
+  --bg-subtle:  #edeae4;
+  --fg:         #1c2b2f;
+  --fg-muted:   #5a6a6e;
+  --fg-xmuted:  #8fa3a8;
+  --accent:     #1a5c6e;
+  --accent-mid: #2a7d93;
+  --accent-soft:#d6eaf0;
+  --sage:       #4a7c59;
+  --sage-soft:  #d8ebe0;
+  --peach:      #c86430;
+  --peach-soft: #fae8df;
+  --gold:       #b08c3a;
+  --gold-soft:  #f5edda;
+  --warn:       #9e4e28;
+  --warn-soft:  #fce9e1;
+  --ok:         #2e7d32;
+  --ok-soft:    #e8f5e9;
+  --border:     #d8d3ca;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --nav-h: 60px;
+  --header-h: 56px;
+}
 
-  /* DAY CARD */
-  .day-card { border: 1px solid #E8E0D5; border-radius: 12px; overflow: hidden; background: white; margin-bottom: 8px; }
-  .day-card.today { border: 2px solid #0D7B8A; background: #F0FAF9; }
-  .day-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: transparent; border: none; cursor: pointer; text-align: left; }
-  .day-header-left { display: flex; align-items: center; gap: 10px; }
-  .today-badge { background: #0D7B8A; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
-  .day-name { font-weight: 600; color: #333; font-size: 15px; }
-  .day-chevron { color: #999; font-size: 16px; transition: transform 0.2s; }
-  .day-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
-  .meal-box { background: #FDFAF5; border-radius: 8px; padding: 10px 12px; }
-  .meal-label { font-size: 12px; font-weight: 600; color: #0D7B8A; margin-bottom: 4px; }
-  .meal-text { font-size: 14px; color: #444; line-height: 1.5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #0f1e22;
+    --bg-card:    #182830;
+    --bg-subtle:  #1f3038;
+    --fg:         #e8e2d9;
+    --fg-muted:   #90a8b0;
+    --fg-xmuted:  #5a7880;
+    --accent:     #3da8c8;
+    --accent-mid: #5ec0d8;
+    --accent-soft:#0d2f3a;
+    --sage:       #6aaa7a;
+    --sage-soft:  #0d2a18;
+    --peach:      #e08060;
+    --peach-soft: #2a1208;
+    --gold:       #d4a84a;
+    --gold-soft:  #251e08;
+    --warn:       #e07050;
+    --warn-soft:  #2a1008;
+    --ok:         #60b060;
+    --ok-soft:    #0a2010;
+    --border:     #2a3c42;
+    color-scheme: dark;
+  }
+}
 
-  /* CHECKLIST */
-  .check-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: white; border: 1px solid #E8E0D5; cursor: pointer; margin-bottom: 8px; transition: all 0.2s; }
-  .check-item.checked { background: #E8F5E9; border-color: #4CAF50; }
-  .check-icon { font-size: 22px; flex-shrink: 0; }
-  .check-text { font-size: 14px; color: #444; flex: 1; line-height: 1.5; transition: all 0.2s; }
-  .check-item.checked .check-text { text-decoration: line-through; color: #888; }
-  .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #CCC; display: flex; align-items: center; justify-content: center; color: white; font-size: 13px; flex-shrink: 0; transition: all 0.2s; }
-  .check-item.checked .check-circle { background: #4CAF50; border-color: #4CAF50; }
+:root[data-theme="dark"] {
+  --bg:         #0f1e22;
+  --bg-card:    #182830;
+  --bg-subtle:  #1f3038;
+  --fg:         #e8e2d9;
+  --fg-muted:   #90a8b0;
+  --fg-xmuted:  #5a7880;
+  --accent:     #3da8c8;
+  --accent-mid: #5ec0d8;
+  --accent-soft:#0d2f3a;
+  --sage:       #6aaa7a;
+  --sage-soft:  #0d2a18;
+  --peach:      #e08060;
+  --peach-soft: #2a1208;
+  --gold:       #d4a84a;
+  --gold-soft:  #251e08;
+  --warn:       #e07050;
+  --warn-soft:  #2a1008;
+  --ok:         #60b060;
+  --ok-soft:    #0a2010;
+  --border:     #2a3c42;
+  color-scheme: dark;
+}
 
-  /* SUPPLEMENT CARD */
-  .supp-card { border: 1px solid #e0e0e0; border-radius: 10px; background: white; margin-bottom: 10px; overflow: hidden; }
-  .supp-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: transparent; border: none; cursor: pointer; text-align: left; }
-  .supp-name { font-weight: 700; color: #333; font-size: 15px; }
-  .supp-status { font-size: 12px; font-weight: 600; margin-top: 2px; }
-  .supp-body { padding: 0 16px 14px; border-top: 1px solid #f0f0f0; }
-  .supp-row { font-size: 13px; color: #666; margin-top: 8px; line-height: 1.6; }
-  .supp-row strong { color: #333; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--fg);
+  background: var(--bg);
+  overflow-x: hidden;
+}
 
-  /* FOOD CARD */
-  .food-card { border: 1px solid #E8E0D5; border-radius: 12px; background: white; margin-bottom: 10px; overflow: hidden; }
-  .food-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: transparent; border: none; cursor: pointer; text-align: left; }
-  .food-cat { font-weight: 700; font-size: 15px; }
-  .food-body { padding: 0 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .food-col-title { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
-  .food-item { font-size: 13px; color: #444; margin-bottom: 6px; line-height: 1.4; }
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 
-  /* SNACK CARD */
-  .snack-card { display: flex; align-items: center; gap: 14px; padding: 14px; background: white; border-radius: 10px; border: 1px solid #E8E0D5; margin-bottom: 8px; }
-  .snack-icon { font-size: 26px; flex-shrink: 0; }
-  .snack-text { font-size: 14px; color: #444; line-height: 1.5; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--accent);
+  z-index: 100;
+}
 
-  /* CALLOUT */
-  .callout { border-radius: 10px; padding: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.6; }
+#header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 90;
+  background: var(--accent);
+  color: #fff;
+  padding: 0 max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px));
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-  /* FOOTER */
-  .footer { padding: 20px 16px; text-align: center; font-size: 12px; color: #AAA; }
+.header-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-style: italic;
+  color: #fff;
+  letter-spacing: 0.01em;
+}
+.header-date {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.header-right { display: flex; align-items: center; gap: 10px; }
+.progress-ring-wrap { display: flex; align-items: center; gap: 6px; }
+.progress-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.8);
+  font-variant-numeric: tabular-nums;
+}
 
-  /* HINT */
-  .hint { font-size: 13px; color: #888; margin-bottom: 16px; line-height: 1.5; }
-</style>
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: 20px;
+}
+
+#bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 90;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 6px;
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
+  padding-right: max(0px, env(safe-area-inset-right, 0px));
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--fg-xmuted);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+}
+.nav-btn.active { color: var(--accent-mid); }
+.nav-icon { font-size: 20px; line-height: 1; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-xmuted);
+  margin: 24px 0 10px;
+}
+.section-label:first-child { margin-top: 0; }
+
+.time-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.time-block-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.time-block-header:active { opacity: 0.8; }
+.time-stripe {
+  width: 4px;
+  border-radius: 2px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.morning .time-stripe { background: var(--sage); }
+.daytime .time-stripe { background: var(--gold); }
+.evening .time-stripe { background: var(--peach); }
+.anytime .time-stripe { background: var(--accent-mid); }
+.time-label { font-size: 13px; font-weight: 600; color: var(--fg); letter-spacing: 0.01em; }
+.time-hint { font-size: 11px; color: var(--fg-muted); margin-top: 1px; }
+.time-check-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.time-check-count.done { color: var(--ok); font-weight: 600; }
+.time-block-items {
+  padding: 2px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+.check-item:active { background: var(--bg-subtle); }
+.check-item.checked { opacity: 0.6; }
+.check-box {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  font-size: 11px;
+}
+.check-item.checked .check-box { background: var(--ok); border-color: var(--ok); color: #fff; }
+.check-text { flex: 1; min-width: 0; }
+.check-name { font-size: 14px; font-weight: 500; color: var(--fg); }
+.check-item.checked .check-name { text-decoration: line-through; color: var(--fg-muted); }
+.check-detail { font-size: 12px; color: var(--fg-muted); margin-top: 1px; }
+.check-tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 4px; margin-top: 4px;
+}
+.tag-supp { background: var(--accent-soft); color: var(--accent); }
+.tag-food { background: var(--sage-soft); color: var(--sage); }
+.tag-rule { background: var(--warn-soft); color: var(--warn); }
+.tag-opt  { background: var(--gold-soft); color: var(--gold); }
+
+.info-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-mid);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--accent);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.supp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.supp-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; cursor: pointer; user-select: none;
+}
+.supp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.supp-name { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; }
+.supp-dose { font-size: 13px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.supp-body { padding: 0 14px 14px; display: none; }
+.supp-body.open { display: block; }
+.supp-row {
+  display: flex; gap: 8px; padding: 5px 0;
+  font-size: 13px; border-top: 1px solid var(--bg-subtle);
+}
+.supp-row:first-child { border-top: none; }
+.supp-row-label { color: var(--fg-muted); min-width: 72px; flex-shrink: 0; font-weight: 500; }
+.supp-row-val { color: var(--fg); flex: 1; min-width: 0; }
+.supp-on-hold { opacity: 0.55; }
+.on-hold-badge {
+  display: inline-block;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--warn-soft); color: var(--warn);
+  border-radius: 4px; padding: 2px 6px; margin-left: 6px;
+}
+
+.food-category {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.food-cat-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; cursor: pointer;
+}
+.food-cat-icon { font-size: 18px; }
+.food-cat-name { font-size: 14px; font-weight: 600; flex: 1; }
+.food-cat-count { font-size: 12px; color: var(--fg-muted); }
+.food-cat-body { padding: 0 14px 12px; display: none; }
+.food-cat-body.open { display: block; }
+.food-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.food-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 6px 8px; border-radius: var(--r-sm); font-size: 13px;
+}
+.food-item-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-mid); flex-shrink: 0; margin-top: 5px;
+}
+.food-item-name { flex: 1; min-width: 0; font-weight: 500; }
+.food-item-note { font-size: 11px; color: var(--fg-muted); margin-top: 1px; }
+.food-avoid { background: var(--warn-soft); border-radius: var(--r-sm); }
+.food-avoid .food-item-dot { background: var(--warn); }
+
+.rule-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px; margin-bottom: 10px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.rule-icon { font-size: 20px; flex-shrink: 0; }
+.rule-text { flex: 1; min-width: 0; }
+.rule-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.rule-desc { font-size: 13px; color: var(--fg-muted); line-height: 1.5; }
+
+.reset-wrap { margin-top: 24px; text-align: center; }
+.reset-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 20px;
+  font-size: 13px; color: var(--fg-muted);
+  cursor: pointer; font-family: var(--font-body);
+}
+.reset-btn:active { background: var(--bg-subtle); }
+
+svg.ring { width: 36px; height: 36px; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 3; }
+.ring-fill  { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+
+.chevron {
+  color: var(--fg-xmuted); font-size: 14px;
+  transition: transform 0.2s; margin-left: auto;
+}
+.open > .chevron, .expanded .chevron { transform: rotate(180deg); }
+  </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<div class="header">
-  <div class="header-eyebrow">Programme personnalisé</div>
-  <div class="header-title">Nutrition Fertilité</div>
-  <div class="header-sub">Pré-FIV · 4 semaines · Miquy</div>
-  <div class="header-stats">
-    <div class="stat"><div class="stat-val">0.11</div><div class="stat-label">AMH</div></div>
-    <div class="stat"><div class="stat-val">300mg</div><div class="stat-label">CoQ10</div></div>
-    <div class="stat"><div class="stat-val">Août/Sep</div><div class="stat-label">FIV</div></div>
-  </div>
+<div id="app">
+
+  <header id="header">
+    <div>
+      <div class="header-title">Miquy Daily</div>
+      <div class="header-date" id="header-date">Chargement…</div>
+    </div>
+    <div class="header-right">
+      <div class="progress-ring-wrap">
+        <svg class="ring" viewBox="0 0 36 36">
+          <circle class="ring-track" cx="18" cy="18" r="15.9"/>
+          <circle class="ring-fill" id="ring-fill" cx="18" cy="18" r="15.9"
+            stroke-dasharray="100 100" stroke-dashoffset="100"/>
+        </svg>
+        <span class="progress-label" id="progress-label">0 / 0</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="content">
+
+    <section id="page-today" class="page active">
+      <div class="info-banner">
+        <span>🌿</span>
+        <span>Commence chaque repas avec légumes ou protéines pour aplatir la courbe glycémique (Glucose Goddess).</span>
+      </div>
+
+      <div class="time-block morning">
+        <div class="time-block-header" onclick="toggleBlock('morning')">
+          <div class="time-stripe"></div>
+          <div>
+            <div class="time-label">🌿 Matin — avec le petit-déjeuner</div>
+            <div class="time-hint">Avec un repas contenant des graisses</div>
+          </div>
+          <span class="time-check-count" id="count-morning">0 / 7</span>
+        </div>
+        <div class="time-block-items" id="items-morning"></div>
+      </div>
+
+      <div class="time-block daytime">
+        <div class="time-block-header" onclick="toggleBlock('daytime')">
+          <div class="time-stripe"></div>
+          <div>
+            <div class="time-label">☀️ Journée — à distance des repas</div>
+            <div class="time-hint">Au moins 2h après manger</div>
+          </div>
+          <span class="time-check-count" id="count-daytime">0 / 1</span>
+        </div>
+        <div class="time-block-items" id="items-daytime"></div>
+      </div>
+
+      <div class="section-label">Repas & Nutrition</div>
+
+      <div class="time-block anytime">
+        <div class="time-block-header" onclick="toggleBlock('meals')">
+          <div class="time-stripe"></div>
+          <div>
+            <div class="time-label">🥗 Rappels quotidiens</div>
+            <div class="time-hint">Anti-inflammatoire, méditerranéen</div>
+          </div>
+          <span class="time-check-count" id="count-meals">0 / 5</span>
+        </div>
+        <div class="time-block-items" id="items-meals"></div>
+      </div>
+
+      <div class="time-block evening">
+        <div class="time-block-header" onclick="toggleBlock('evening')">
+          <div class="time-stripe"></div>
+          <div>
+            <div class="time-label">🌙 Soir — avec le dîner</div>
+            <div class="time-hint">Avant ou pendant le repas du soir</div>
+          </div>
+          <span class="time-check-count" id="count-evening">0 / 4</span>
+        </div>
+        <div class="time-block-items" id="items-evening"></div>
+      </div>
+
+      <div class="reset-wrap">
+        <button class="reset-btn" onclick="resetDay()">↺ Réinitialiser la journée</button>
+      </div>
+    </section>
+
+    <section id="page-supps" class="page">
+      <div class="section-label">Actifs — Matin</div>
+      <div id="supp-list-morning"></div>
+      <div class="section-label">Journée</div>
+      <div id="supp-list-daytime"></div>
+      <div class="section-label">Soir</div>
+      <div id="supp-list-evening"></div>
+      <div class="section-label">En attente</div>
+      <div id="supp-list-hold"></div>
+    </section>
+
+    <section id="page-food" class="page">
+      <div class="info-banner">
+        <span>📌</span>
+        <span>Approche méditerranéenne anti-inflammatoire · Principes Glucose Goddess · Réf. Harvard Nurses' Health Study</span>
+      </div>
+      <div id="food-categories"></div>
+    </section>
+
+    <section id="page-rules" class="page">
+      <div id="rules-list"></div>
+    </section>
+
+  </main>
+
+  <nav id="bottom-nav">
+    <button class="nav-btn active" onclick="switchPage('today', this)">
+      <span class="nav-icon">✓</span>Aujourd'hui
+    </button>
+    <button class="nav-btn" onclick="switchPage('supps', this)">
+      <span class="nav-icon">💊</span>Suppléments
+    </button>
+    <button class="nav-btn" onclick="switchPage('food', this)">
+      <span class="nav-icon">🥗</span>Aliments
+    </button>
+    <button class="nav-btn" onclick="switchPage('rules', this)">
+      <span class="nav-icon">⚡</span>Règles
+    </button>
+  </nav>
+
 </div>
-
-<!-- NAV -->
-<div class="nav">
-  <button class="nav-btn active" style="background:#0D7B8A;" onclick="showTab('plan', this, '#0D7B8A')">📅 Plan repas</button>
-  <button class="nav-btn" onclick="showTab('checklist', this, '#4A7C59')">✅ Checklist</button>
-  <button class="nav-btn" onclick="showTab('supplements', this, '#7B5EA7')">💊 Suppléments</button>
-  <button class="nav-btn" onclick="showTab('foods', this, '#C2185B')">🥗 Aliments</button>
-  <button class="nav-btn" onclick="showTab('snacks', this, '#E65100')">🍓 Snacks</button>
-</div>
-
-<div class="content">
-
-<!-- PLAN REPAS -->
-<div class="section active" id="plan">
-  <div class="week-tabs">
-    <button class="week-btn active" style="background:#0D7B8A;color:white;" onclick="showWeek(0, this, '#0D7B8A')">Sem 1 — Fondations</button>
-    <button class="week-btn" onclick="showWeek(1, this, '#4A7C59')">Sem 2 — Antioxydants</button>
-    <button class="week-btn" onclick="showWeek(2, this, '#7B5EA7')">Sem 3 — Anti-stress</button>
-    <button class="week-btn" onclick="showWeek(3, this, '#C2185B')">Sem 4 — Pré-FIV</button>
-  </div>
-  <div id="week-content"></div>
-</div>
-
-<!-- CHECKLIST -->
-<div class="section" id="checklist">
-  <div class="hint">Coche au fur et à mesure de ta journée. ✨</div>
-  <div id="checklist-items"></div>
-</div>
-
-<!-- SUPPLÉMENTS -->
-<div class="section" id="supplements">
-  <div class="callout" style="background:#FFF3E0;border:1px solid #FFB74D;color:#E65100;">
-    ⚠️ <strong>Rappel :</strong> Le CoQ10 nécessite 3 mois pour agir sur la qualité ovocytaire. Continue jusqu'à la ponction FIV !
-  </div>
-  <div id="supp-items"></div>
-</div>
-
-<!-- ALIMENTS -->
-<div class="section" id="foods">
-  <div class="hint">Appuie sur chaque catégorie pour voir les détails.</div>
-  <div id="food-items"></div>
-  <div class="callout" style="background:#E0F4F6;border:1px solid #0D7B8A;color:#0D7B8A;margin-top:8px;">
-    🚫 <strong>Pas de myrtilles ni framboises</strong> — remplacées par fraises, cerises, grenade et mûres dans ton plan.
-  </div>
-</div>
-
-<!-- SNACKS -->
-<div class="section" id="snacks">
-  <div class="hint">Pour stabiliser la glycémie et apporter des nutriments clés entre les repas.</div>
-  <div id="snack-items"></div>
-</div>
-
-</div>
-
-<div class="footer">Plan personnalisé · Brussels IVF · Bump Essentials + OVO+</div>
 
 <script>
-// ── DATA ─────────────────────────────────────────────────────────────────────
-const WEEKS = [
-  { week:1, theme:"Fondations", color:"#0D7B8A", days:[
-    {day:"Lun",b:"Avoine + fraises + graines de chia + lait d'amande",l:"Salade roquette, avocat, sardines, tomates, huile olive",d:"Saumon grillé + quinoa + épinards sautés"},
-    {day:"Mar",b:"Oeufs brouillés (2) + pain complet + demi-avocat",l:"Soupe lentilles + pain complet",d:"Poulet rôti + patate douce + brocoli vapeur"},
-    {day:"Mer",b:"Yaourt grec + grenade + noix + miel",l:"Salade pois chiches, poivrons, feta pasteurisée, huile olive",d:"Maquereau grillé + riz complet + salade verte"},
-    {day:"Jeu",b:"Smoothie : épinards + banane + fraises + graines lin",l:"Wrap complet : thon, avocat, roquette",d:"Pâtes complètes, sauce tomate maison, parmesan"},
-    {day:"Ven",b:"Pain au levain + beurre d'amande + kiwi",l:"Omelette 2 oeufs + champignons + chèvre pasteurisé",d:"Saumon en papillote + quinoa + haricots verts"},
-    {day:"Sam",b:"Pancakes avoine + fraises + sirop d'érable",l:"Soupe de poireaux + pain complet",d:"Poulet thai + riz jasmin + brocoli + carottes"},
-    {day:"Dim",b:"Oeufs poêlés + avocat + tomates + pain levain",l:"Risotto chou-fleur + parmesan + noix",d:"Saumon + asperges + pommes de terre vapeur"},
-  ]},
-  { week:2, theme:"Antioxydants", color:"#4A7C59", days:[
-    {day:"Lun",b:"Porridge avoine + pomme + cannelle + noix",l:"Salade niçoise (thon, oeufs, tomates, olives)",d:"Curry lentilles corail + riz complet + yaourt grec"},
-    {day:"Mar",b:"Oeufs cocotte + épinards + fromage pasteurisé",l:"Soupe miso + tofu + algues wakamé",d:"Poulet citron + patate douce + roquette"},
-    {day:"Mer",b:"Smoothie bowl : cerises + granola + graines chia",l:"Wrap sarrasin + poulet + avocat + poivrons",d:"Sardines au four + pommes de terre + salade"},
-    {day:"Jeu",b:"Toast pain complet + oeufs + cresson",l:"Quiche légumes (sans pâte beurrée) + salade",d:"Saumon teriyaki + riz + concombre"},
-    {day:"Ven",b:"Yaourt grec + grenade + graines lin + miel",l:"Salade roquette + lentilles + noix + huile olive",d:"Dos de cabillaud + purée patate douce + haricots"},
-    {day:"Sam",b:"Omelette champignons + herbes + pain levain",l:"Bowl quinoa + poulet + avocat + mangue + grenade",d:"Pizza maison légère + légumes + mozza pasteurisée"},
-    {day:"Dim",b:"Pancakes sarrasin + cerises + sirop érable",l:"Taboulé quinoa + tomates + concombre + menthe",d:"Gigot d'agneau + haricots verts + pommes de terre"},
-  ]},
-  { week:3, theme:"Anti-stress", color:"#7B5EA7", days:[
-    {day:"Lun",b:"Avoine + banane + beurre d'amande + graines lin",l:"Soupe carottes-gingembre + pain seigle",d:"Saumon + asperges + riz noir"},
-    {day:"Mar",b:"Oeufs (2) + avocat + tomates + curcuma",l:"Salade lentilles + betterave + chèvre pasteurisé + noix",d:"Poulet rôti aux herbes + quinoa + courgettes"},
-    {day:"Mer",b:"Smoothie : épinards + cerises + graines chia + banane",l:"Wrap thon + avocat + roquette + citron",d:"Dos cabillaud + purée céleri + brocoli"},
-    {day:"Jeu",b:"Yaourt grec + grenade + noix + cannelle",l:"Bowl poulet + riz + avocat + edamame",d:"Maquereau en boîte + salade verte + pain complet"},
-    {day:"Ven",b:"Toast pain levain + purée amande + fraises",l:"Omelette épinards + fromage + salade",d:"Saumon + pommes de terre vapeur + haricots"},
-    {day:"Sam",b:"Pancakes sarrasin + cerises + sirop érable",l:"Salade grecque + thon + olives + feta pasteurisée",d:"Tajine poulet + pois chiches + légumes"},
-    {day:"Dim",b:"Oeufs bénédict maison + avocat",l:"Soupe minestrone maison",d:"Saumon entier au four + légumes gratinés"},
-  ]},
-  { week:4, theme:"Pré-FIV", color:"#C2185B", days:[
-    {day:"Lun",b:"Avoine + fraises + graines chia + amandes",l:"Salade épinards + noix + grenade + huile olive",d:"Saumon grillé + quinoa + asperges"},
-    {day:"Mar",b:"Oeufs (2) + saumon fumé chaud + pain levain",l:"Soupe lentilles + curcuma",d:"Poulet + patate douce + brocoli"},
-    {day:"Mer",b:"Smoothie : kale + cerises + graines lin + banane",l:"Bowl quinoa + avocat + pois chiches + tomates",d:"Maquereau + riz complet + salade verte"},
-    {day:"Jeu",b:"Yaourt grec + grenade + noix + miel",l:"Wrap poulet + avocat + poivrons",d:"Dos de cabillaud + légumes vapeur"},
-    {day:"Ven",b:"Toast pain levain + avocat + tomate + sel",l:"Omelette champignons + épinards",d:"Saumon + purée patate douce + haricots verts"},
-    {day:"Sam",b:"Pancakes avoine + fraises",l:"Salade niçoise",d:"Poulet rôti + légumes de saison"},
-    {day:"Dim",b:"Oeufs cocotte + épinards + parmesan",l:"Risotto lentilles + parmesan",d:"🎉 Repas libre avec conscience"},
-  ]},
-];
-
-const DAILY_TIPS = [
-  {icon:"💊", text:"Bump Essentials + OVO+ pris le matin"},
-  {icon:"💧", text:"1.5 à 2 litres d'eau dans la journée"},
-  {icon:"🥬", text:"Une portion de légumes verts à feuilles"},
-  {icon:"🥚", text:"Protéines à chaque repas (oeufs, poisson, poulet, légumineuses)"},
-  {icon:"🥑", text:"Demi-avocat ou poignée de noix (graisses saines)"},
-  {icon:"🍓", text:"Fruits rouges ou antioxydants (fraises, cerises, grenade)"},
-  {icon:"☕", text:"Caféine max 200mg (1-2 cafés)"},
-  {icon:"🧘", text:"Mouvement doux : yoga, pilates ou marche"},
-  {icon:"😌", text:"Moment de relaxation (méditation, lecture, bain)"},
-];
-
 const SUPPLEMENTS = [
-  {name:"Bump Essentials", dose:"2 gélules/jour", timing:"Matin 🌅", why:"Vitamines prénatales complètes : B9 active (Quatrefolic®), Vit D3, Zinc 5mg, Choline, B12, Iode, Sélénium", status:"✅ Actif", color:"#0D7B8A"},
-  {name:"OVO+", dose:"2 gélules/jour", timing:"Matin 🌅", why:"CoQ10 300mg — essentiel pour réserve ovarienne faible ! Améliore la qualité ovocytaire. NAC 600mg (antioxydant) + Zinc 5mg", status:"✅ Actif", color:"#4A7C59"},
-  {name:"Vitamine D", dose:"Inclus dans Bump Essentials", timing:"Matin 🌅", why:"Déficit détecté (18.6 µg/L, norme 20-50). Si insuffisant après contrôle, demander supplément supplémentaire au médecin.", status:"⚠️ Surveiller", color:"#E65100"},
-  {name:"Oméga-3", dose:"Via alimentation", timing:"2x/semaine 🐟", why:"Saumon, sardines, maquereau 2x/semaine = apport suffisant. Pas de gélule nécessaire si tu manges du poisson régulièrement.", status:"🐟 Alimentaire", color:"#1565C0"},
-  {name:"Fer", dose:"À surveiller", timing:"Selon médecin", why:"Hémoglobine basse (11.2 g/dL) au curetage du 13 juillet. Manger des aliments riches en fer + vitamine C. Demander bilan au contrôle d'août.", status:"⚠️ Surveiller", color:"#C62828"},
+  {
+    id: 'ubiquinol', name: 'Ubiquinol 200mg', brand: 'NOW Foods — Kaneka QH®',
+    dose: '1 softgel', slot: 'morning', color: '#4a7c59',
+    when: 'Avec repas contenant des graisses',
+    role: 'CoQ10 forme active — antioxydant mitochondrial, qualité ovocytes',
+    source: 'professionalsupplementcenter.com (Kaneka QH®)',
+    note: 'Arrêter dès confirmation grossesse', stopPreg: true, hold: false,
+  },
+  {
+    id: 'pqq', name: 'PQQ 20mg', brand: "Doctor's Best",
+    dose: '1 capsule', slot: 'morning', color: '#3a7a5c',
+    when: 'Avec le matin',
+    role: "Biogenèse mitochondriale — complémentaire à l'Ubiquinol",
+    source: 'NIH DSLD label officiel #231947',
+    note: 'Arrêter dès confirmation grossesse', stopPreg: true, hold: false,
+  },
+  {
+    id: 'prenatal', name: 'Basic Prenatal', brand: 'Thorne',
+    dose: '3 capsules', slot: 'morning', color: '#1a5c6e',
+    when: 'Avec le repas',
+    role: 'Multivitamine prénatal complet : folate actif 1mg (5-MTHF + folinate), fer 45mg, iode, zinc, D3, B12, B6 (P5P)',
+    source: 'NIH DSLD label officiel #35379',
+    note: "Remplace l'acide folique seul. Ne pas combiner avec d'autres multivitamines.", hold: false,
+  },
+  {
+    id: 'omega3', name: 'Super EPA (Oméga-3)', brand: 'Thorne',
+    dose: '1 gélule', slot: 'morning', color: '#2a7d93',
+    when: 'Avec repas',
+    role: '425mg EPA + 270mg DHA — anti-inflammatoire, dev. neurologique fœtus',
+    source: 'NIH DSLD label officiel #284264',
+    note: 'Remplacer par oméga-3 DHA seul dès confirmation grossesse', hold: false,
+  },
+  {
+    id: 'vitD', name: 'Sunny Mummy (D3+K2)', brand: 'Jolly Mama',
+    dose: '3 gouttes', slot: 'morning', color: '#6a9e3a',
+    when: 'Obligatoire avec repas gras (D3 liposoluble)',
+    role: 'D3 25µg (1000IU) + K2 MK-7 50µg — immunité, absorption calcium',
+    source: 'atida.fr / jollymama.com',
+    note: 'Compatible grossesse et PMA. Prendre en même temps que les 3 capsules prenatal.', hold: false,
+  },
+  {
+    id: 'nac', name: 'NAC 600mg (N-Acétyl-Cystéine)', brand: 'iHerb (600mg)',
+    dose: '1 capsule', slot: 'morning', color: '#a08080',
+    when: 'À jeun ou entre les repas — matin de préférence',
+    role: 'Précurseur glutathion — soutien détox, réduction stress oxydatif',
+    source: 'NAC 600mg — validé gynécologue nov. 2026',
+    note: 'Arrêter dès confirmation grossesse. Légère odeur soufrée normale. Validé par gynéco nov. 2026.',
+    stopPreg: true, hold: false,
+  },
+  {
+    id: 'probio', name: "Women's Daily Microbiome", brand: 'Thorne',
+    dose: '1 capsule', slot: 'daytime', color: '#b08c3a',
+    when: 'À distance des repas — min. 2h après manger',
+    role: "Probiotique féminin — L. crispatus, rhamnosus, gasseri, reuteri RC-14... Microbiome vaginal = facteur implantation FIV",
+    source: 'vitacost.com (label Thorne officiel)',
+    note: "10 milliards UFC/capsule, garanti jusqu'à péremption", hold: false,
+  },
+  {
+    id: 'magnesium', name: 'Magnésium Bisglycinate + Taurine', brand: 'Vitals',
+    dose: '1 à 2 comprimés', slot: 'evening', color: '#c86430',
+    when: 'Soir, avec ou sans repas',
+    role: '100mg Mg élémentaire + 200mg Taurine — relaxation, sommeil, réduction stress',
+    source: 'gezondheidaanhuis.nl (label Vitals officiel)',
+    note: 'Commencer par 1. Laura : 1-2 gélules/soir.', hold: false,
+  },
+  {
+    id: 'ps', name: 'Phosphatidylsérine 100mg', brand: 'Thorne',
+    dose: '1 capsule', slot: 'evening', color: '#8a60a0',
+    when: 'Soir',
+    role: 'Phospholipide cérébral — régule cortisol, soutien cognitif, mémoire',
+    source: 'NIH DSLD label #35507',
+    note: 'OPTIONNEL — seulement si stress important', optional: true, hold: false,
+  },
+  {
+    id: 'theanine', name: 'L-Théanine 200mg', brand: 'NOW Foods',
+    dose: '1 capsule', slot: 'evening', color: '#6a60a8',
+    when: 'Soir',
+    role: 'Relaxation sans somnolence (GABA + sérotonine) — anxiété, qualité sommeil',
+    source: 'trufit.eu (label NOW Foods)',
+    note: 'OPTIONNEL — si anxiété ou difficultés à dormir. Arrêter dès confirmation grossesse.',
+    optional: true, stopPreg: true, hold: false,
+  },
 ];
 
-const FOODS = [
-  {cat:"Graisses 🥑", color:"#0D7B8A", good:["Avocat (½ quotidien)","Huile d'olive extra vierge","Noix, amandes, noix de cajou","Graines de chia et lin","Saumon, sardines, maquereau"], limit:["Huile de tournesol (→ olive)","Margarine","Produits allégés en gras"]},
-  {cat:"Protéines 🥚", color:"#4A7C59", good:["Oeufs entiers (1-2/jour)","Poulet, dinde","Poisson gras 2x/semaine","Lentilles, pois chiches","Yaourt grec full-fat"], limit:["Charcuterie crue (salami, chorizo)","Viande transformée","Soja en grande quantité"]},
-  {cat:"Légumes 🥦", color:"#2E7D32", good:["Épinards, kale, roquette, brocoli","Poivrons, tomates, carottes","Patate douce, courge","Ail, oignon"], limit:["Légumes crus hors domicile (toxo)","Germes crus"]},
-  {cat:"Fruits 🍓", color:"#C2185B", good:["Fraises, cerises, mûres (quotidien)","Grenade","Kiwi, orange (vitamine C)","Mangue, banane"], limit:["Jus de fruits sucrés","Fruits séchés en excès"]},
-  {cat:"Glucides 🌾", color:"#7B5EA7", good:["Quinoa, riz complet, avoine","Pain complet au levain","Patate douce","Légumineuses"], limit:["Pain blanc, pâtes raffinées en excès","Sucre ajouté, sodas","Produits ultra-transformés"]},
+const TODAY_ITEMS = [
+  { id: 'c-ubiquinol',  slot: 'morning', name: 'Ubiquinol 200mg',                  detail: '1 softgel — avec repas gras',              tag: 'supp' },
+  { id: 'c-pqq',        slot: 'morning', name: 'PQQ 20mg',                          detail: '1 capsule',                                tag: 'supp' },
+  { id: 'c-prenatal',   slot: 'morning', name: 'Basic Prenatal (Thorne)',            detail: '3 capsules — avec repas',                  tag: 'supp' },
+  { id: 'c-omega3',     slot: 'morning', name: 'Super EPA (Oméga-3)',               detail: '1 gélule — avec repas',                    tag: 'supp' },
+  { id: 'c-vitD',       slot: 'morning', name: 'Sunny Mummy (D3+K2)',               detail: '3 gouttes — avec repas GRAS ⚠️',            tag: 'supp' },
+  { id: 'c-nac',        slot: 'morning', name: 'NAC 600mg',                         detail: '1 capsule — à jeun ou entre les repas',    tag: 'supp' },
+  { id: 'c-veg-first',  slot: 'morning', name: 'Légumes ou protéines en premier',   detail: 'Aplatir la courbe glycémique',             tag: 'food' },
+  { id: 'c-probio',     slot: 'daytime', name: 'Probiotique (Thorne)',               detail: '1 capsule — 2h après manger',              tag: 'supp' },
+  { id: 'c-hydra',      slot: 'meals',   name: 'Hydratation 1,5–2L',                detail: 'Eau ou infusions (pas café en excès)',      tag: 'food' },
+  { id: 'c-fibre',      slot: 'meals',   name: 'Légumes à chaque repas',            detail: 'Variété couleurs — base méditerranéenne',   tag: 'food' },
+  { id: 'c-omega-food', slot: 'meals',   name: 'Oméga-3 alimentaire',               detail: 'Poisson gras / noix / graines de lin',     tag: 'food' },
+  { id: 'c-antioxid',   slot: 'meals',   name: "Antioxydants dans l'assiette",      detail: 'Fruits rouges, épinards, brocoli, curcuma', tag: 'food' },
+  { id: 'c-matcha',     slot: 'meals',   name: 'Matcha (si envie)',                  detail: 'Max 1/jour — pas avec repas riche en fer', tag: 'food' },
+  { id: 'c-magnesium',  slot: 'evening', name: 'Magnésium Bisglycinate',            detail: '1–2 comprimés — soir',                     tag: 'supp' },
+  { id: 'c-ps',         slot: 'evening', name: 'Phosphatidylsérine',                detail: '1 capsule — si stress (optionnel)',         tag: 'opt'  },
+  { id: 'c-theanine',   slot: 'evening', name: 'L-Théanine 200mg',                  detail: '1 capsule — si anxiété (optionnel)',        tag: 'opt'  },
+  { id: 'c-no-screen',  slot: 'evening', name: 'Écrans -1h avant dormir',           detail: 'Qualité du sommeil = récupération',         tag: 'food' },
 ];
 
-const SNACKS = [
-  {icon:"🥜", text:"Poignée de noix + chocolat noir 70%"},
-  {icon:"🥑", text:"Demi-avocat avec sel et citron"},
-  {icon:"🥛", text:"Yaourt grec + fraises + graines de chia"},
-  {icon:"🍞", text:"Pain complet + beurre d'amande (sans sucre)"},
-  {icon:"🥚", text:"Oeuf dur + tomates cerises"},
-  {icon:"🥕", text:"Houmous + bâtonnets de carottes ou concombre"},
-  {icon:"🎃", text:"Graines de citrouille torréfiées (riches en zinc)"},
-  {icon:"🥤", text:"Smoothie : banane + épinards + fraises + eau"},
+const FOOD_CATEGORIES = [
+  {
+    id: 'prioritize', icon: '✅', name: 'À privilégier',
+    items: [
+      { name: 'Poissons gras', note: "Sardine, maquereau, truite, saumon — MSC de préférence (Phare d'Eckmühl, Fish Tales)" },
+      { name: 'Légumes feuilles sombres', note: 'Épinards, kale, blette, roquette — riches en folate' },
+      { name: 'Légumineuses', note: 'Lentilles, pois chiches, haricots — protéines végétales + fibres' },
+      { name: 'Noix et graines', note: 'Noix, amandes, graines de lin, chia — oméga-3 + vit E' },
+      { name: 'Fruits rouges et grenade', note: 'Antioxydants puissants — fraises, cerises, myrtilles, grenade' },
+      { name: 'Avocat', note: 'Graisses saines + vitamine E + folate' },
+      { name: "Huile d'olive extra vierge", note: 'Polyphénols anti-inflammatoires — cuisson douce ou cru' },
+      { name: 'Œufs', note: 'Choline + protéines complètes — idéalement plein air' },
+      { name: 'Patate douce & courge', note: 'Bêta-carotène + fibres + IG modéré' },
+      { name: 'Curcuma + poivre', note: 'Anti-inflammatoire puissant — toujours avec poivre noir' },
+    ]
+  },
+  {
+    id: 'dairy', icon: '🥛', name: 'Produits laitiers & alternatives',
+    items: [
+      { name: 'Alpro Soja Greek Style', note: 'Alternative choisie — pas de lait de vache' },
+      { name: 'Oatly Barista', note: "Lait d'avoine pour café/boissons chaudes" },
+      { name: 'Parmesan affiné longtemps', note: 'Considéré sûr — OK pendant la grossesse' },
+      { name: 'UHT cream', note: 'Considérée sûre — OK' },
+    ]
+  },
+  {
+    id: 'protein', icon: '🍗', name: 'Protéines',
+    items: [
+      { name: 'Poulet frais du supermarché', note: 'Congeler au préalable — précaution recommandée' },
+      { name: 'Bœuf, agneau', note: 'Sources de fer héminique + B12' },
+      { name: 'Tofu, tempeh', note: 'Protéines végétales complètes — soja non-OGM' },
+      { name: 'Beurre de cacahuète', note: 'Substitut amandes OK — riche en protéines' },
+    ]
+  },
+  {
+    id: 'avoid', icon: '🚫', name: 'À éviter ou limiter',
+    items: [
+      { name: 'Lait de vache', note: 'Écarté — utiliser alternatives végétales' },
+      { name: 'Chocolat', note: 'Écarté — aucun chocolat' },
+      { name: 'Aliments ultra-transformés', note: 'Additifs, huiles raffinées, sucre caché' },
+      { name: 'Poissons prédateurs gras', note: 'Thon, espadon, requin — mercure élevé' },
+      { name: 'Alcool', note: 'À éviter en contexte FIV et grossesse' },
+      { name: 'Excès de caféine', note: 'Max 200mg/j — 1 café ou 1 matcha' },
+      { name: 'Matcha avec repas riche en fer', note: "Tanins inhibent l'absorption du fer" },
+    ]
+  },
+  {
+    id: 'glucose', icon: '📈', name: 'Principes Glucose Goddess',
+    items: [
+      { name: 'Légumes ou protéines en premier', note: 'Toujours commencer le repas par fibres ou protéines, jamais féculents' },
+      { name: 'Vinaigre avant les repas', note: '1 c.s. vinaigre de cidre dans eau 10 min avant — atténue le pic' },
+      { name: 'Marche après repas', note: '10–15 min — réduit la glycémie postprandiale' },
+      { name: 'Petit-déj salé de préférence', note: 'Éviter sucre le matin — stabilité glycémique toute la journée' },
+      { name: 'Dessert en fin de repas', note: 'Jamais à jeun — toujours après fibres et protéines' },
+    ]
+  }
 ];
 
-// ── RENDER ────────────────────────────────────────────────────────────────────
-const dayMap = {0:"Dim",1:"Lun",2:"Mar",3:"Mer",4:"Jeu",5:"Ven",6:"Sam"};
-const todayName = dayMap[new Date().getDay()];
-let currentWeek = 0;
+const RULES = [
+  { icon: '🫙', title: 'Vitamine D avec matière grasse', desc: "La D3 est liposoluble — toujours prendre Sunny Mummy (3 gouttes) avec un repas contenant des graisses (avocat, œuf, huile d'olive, noix)." },
+  { icon: '⏱️', title: 'Probiotique à distance des repas', desc: "Minimum 2h après avoir mangé. Les acides gastriques d'un repas réduisent la survie des bactéries." },
+  { icon: '🚫', title: 'Ne pas combiner multivitamines', desc: "Le Basic Prenatal Thorne couvre déjà folate actif, fer, iode, zinc, D3, B12, B6. Pas d'autre multivitamine en parallèle." },
+  { icon: '🫖', title: 'Matcha et fer — 2h d\'écart', desc: "Les tanins du matcha inhibent l'absorption du fer. Ne pas prendre le matcha en même temps qu'un repas riche en fer ou que les capsules prenatal." },
+  { icon: '🤰', title: 'Dès confirmation grossesse', desc: 'Arrêter : Ubiquinol, PQQ, L-Théanine, NAC. Remplacer Super EPA (425 EPA) par un oméga-3 à dominante DHA.' },
+  { icon: '💊', title: 'Acide folique — couvert', desc: "L'acide folique démarré le 12/06/2026 est maintenant remplacé par le Basic Prenatal Thorne qui contient 1mg de folate actif (5-MTHF + folinate calcique). Plus besoin de supplément séparé." },
+  { icon: '🔁', title: 'Magnésium — dose progressive', desc: "Commencer par 1 comprimé le soir. Si bien toléré après 1 semaine, passer à 2. La forme bisglycinate n'a pas d'effet laxatif contrairement aux autres formes." },
+  { icon: '⚡', title: 'Optionnels selon le contexte', desc: 'Phosphatidylsérine (stress cognitif) et L-Théanine (anxiété / sommeil) : prendre seulement si le besoin est présent. Pas systématiquement.' },
+];
 
-function renderWeek(weekIdx) {
-  currentWeek = weekIdx;
-  const w = WEEKS[weekIdx];
-  const container = document.getElementById('week-content');
+/* STATE */
+const KEY = 'miquy-daily-v1';
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const p = JSON.parse(raw); if (p.date === todayKey()) return p; }
+  } catch(e) {}
+  return { date: todayKey(), checked: {} };
+}
+function saveState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e) {} }
+let state = loadState();
+
+/* RENDER */
+function renderHeader() {
+  const d = new Date();
+  const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  document.getElementById('header-date').textContent = `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function renderProgress() {
+  const total = TODAY_ITEMS.length;
+  const done  = TODAY_ITEMS.filter(it => state.checked[it.id]).length;
+  const offset = 100 - (done / total * 100);
+  document.getElementById('ring-fill').setAttribute('stroke-dashoffset', offset.toFixed(1));
+  document.getElementById('progress-label').textContent = `${done} / ${total}`;
+}
+
+function makeCheckItem(item) {
+  const checked = !!state.checked[item.id];
+  const div = document.createElement('div');
+  div.className = `check-item${checked ? ' checked' : ''}`;
+  div.dataset.id = item.id;
+  const labels = { supp: 'Supplément', food: 'Nutrition', rule: 'Règle', opt: 'Optionnel' };
+  div.innerHTML = `
+    <div class="check-box">${checked ? '✓' : ''}</div>
+    <div class="check-text">
+      <div class="check-name">${item.name}</div>
+      <div class="check-detail">${item.detail}</div>
+      <span class="check-tag tag-${item.tag}">${labels[item.tag]}</span>
+    </div>`;
+  div.addEventListener('click', () => toggleCheck(item.id));
+  return div;
+}
+
+function renderTodaySlot(slot) {
+  const container = document.getElementById(`items-${slot}`);
   container.innerHTML = '';
-  w.days.forEach((d, i) => {
-    const isToday = d.day === todayName && weekIdx === 0;
-    const card = document.createElement('div');
-    card.className = 'day-card' + (isToday ? ' today' : '');
-    card.innerHTML = `
-      <button class="day-header" onclick="toggleDay(${i})">
-        <div class="day-header-left">
-          ${isToday ? '<span class="today-badge">Aujourd\'hui</span>' : ''}
-          <span class="day-name">${d.day}</span>
-        </div>
-        <span class="day-chevron" id="chev-${i}">${isToday ? '▲' : '▼'}</span>
-      </button>
-      <div class="day-body" id="day-body-${i}" style="display:${isToday ? 'flex' : 'none'}">
-        <div class="meal-box"><div class="meal-label">🌅 Petit-déjeuner</div><div class="meal-text">${d.b}</div></div>
-        <div class="meal-box"><div class="meal-label">☀️ Déjeuner</div><div class="meal-text">${d.l}</div></div>
-        <div class="meal-box"><div class="meal-label">🌙 Dîner</div><div class="meal-text">${d.d}</div></div>
-      </div>`;
-    container.appendChild(card);
-  });
+  TODAY_ITEMS.filter(it => it.slot === slot).forEach(item => container.appendChild(makeCheckItem(item)));
+  updateSlotCount(slot);
 }
 
-function toggleDay(i) {
-  const body = document.getElementById('day-body-' + i);
-  const chev = document.getElementById('chev-' + i);
-  const open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : 'flex';
-  chev.textContent = open ? '▼' : '▲';
+function updateSlotCount(slot) {
+  const items = TODAY_ITEMS.filter(it => it.slot === slot);
+  const done  = items.filter(it => state.checked[it.id]).length;
+  const el    = document.getElementById(`count-${slot}`);
+  el.textContent = `${done} / ${items.length}`;
+  el.className = `time-check-count${done === items.length ? ' done' : ''}`;
 }
 
-function renderChecklist() {
-  const container = document.getElementById('checklist-items');
-  DAILY_TIPS.forEach((t, i) => {
-    const div = document.createElement('div');
-    div.className = 'check-item';
-    div.id = 'chk-' + i;
-    div.innerHTML = `<span class="check-icon">${t.icon}</span><span class="check-text">${t.text}</span><span class="check-circle" id="circle-${i}"></span>`;
-    div.onclick = () => {
-      div.classList.toggle('checked');
-      document.getElementById('circle-' + i).textContent = div.classList.contains('checked') ? '✓' : '';
-    };
-    container.appendChild(div);
-  });
+function renderToday() {
+  ['morning','daytime','meals','evening'].forEach(renderTodaySlot);
+  renderProgress();
+}
+
+function toggleCheck(id) {
+  state.checked[id] = !state.checked[id];
+  saveState(state);
+  const el = document.querySelector(`.check-item[data-id="${id}"]`);
+  if (el) {
+    const c = state.checked[id];
+    el.classList.toggle('checked', c);
+    el.querySelector('.check-box').textContent = c ? '✓' : '';
+    el.querySelector('.check-name').style.textDecoration = c ? 'line-through' : '';
+  }
+  ['morning','daytime','meals','evening'].forEach(updateSlotCount);
+  renderProgress();
+}
+
+function toggleBlock(slot) {
+  const el = document.getElementById(`items-${slot}`);
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function resetDay() {
+  if (!confirm("Réinitialiser tous les items pour aujourd'hui ?")) return;
+  state.checked = {};
+  saveState(state);
+  renderToday();
 }
 
 function renderSupplements() {
-  const container = document.getElementById('supp-items');
-  SUPPLEMENTS.forEach((s, i) => {
+  const slots = {
+    morning: document.getElementById('supp-list-morning'),
+    daytime: document.getElementById('supp-list-daytime'),
+    evening: document.getElementById('supp-list-evening'),
+    hold:    document.getElementById('supp-list-hold'),
+  };
+  Object.values(slots).forEach(el => el.innerHTML = '');
+  SUPPLEMENTS.forEach(supp => {
+    const card = document.createElement('div');
+    card.className = `supp-card${supp.hold ? ' supp-on-hold' : ''}`;
+    card.innerHTML = `
+      <div class="supp-header" onclick="toggleSupp('${supp.id}')">
+        <div class="supp-dot" style="background:${supp.color}"></div>
+        <div class="supp-name">${supp.name}${supp.optional ? ' <span class="on-hold-badge">Optionnel</span>' : ''}${supp.hold ? ' <span class="on-hold-badge">En attente</span>' : ''}</div>
+        <div class="supp-dose">${supp.dose}</div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="supp-body" id="supp-body-${supp.id}">
+        <div class="supp-row"><span class="supp-row-label">Marque</span><span class="supp-row-val">${supp.brand}</span></div>
+        <div class="supp-row"><span class="supp-row-label">Quand</span><span class="supp-row-val">${supp.when}</span></div>
+        <div class="supp-row"><span class="supp-row-label">Rôle</span><span class="supp-row-val">${supp.role}</span></div>
+        <div class="supp-row"><span class="supp-row-label">Source</span><span class="supp-row-val">${supp.source}</span></div>
+        ${supp.note ? `<div class="supp-row"><span class="supp-row-label">Note</span><span class="supp-row-val">${supp.note}</span></div>` : ''}
+      </div>`;
+    slots[supp.slot].appendChild(card);
+  });
+}
+
+function toggleSupp(id) {
+  const body = document.getElementById(`supp-body-${id}`);
+  body.classList.toggle('open');
+  body.previousElementSibling.classList.toggle('expanded');
+}
+
+function renderFood() {
+  const container = document.getElementById('food-categories');
+  container.innerHTML = '';
+  FOOD_CATEGORIES.forEach(cat => {
     const div = document.createElement('div');
-    div.className = 'supp-card';
-    div.style.borderLeft = '4px solid ' + s.color;
+    div.className = 'food-category';
+    const isAvoid = cat.id === 'avoid';
     div.innerHTML = `
-      <button class="supp-header" onclick="toggleSupp(${i})">
-        <div>
-          <div class="supp-name">${s.name}</div>
-          <div class="supp-status" style="color:${s.color}">${s.status} · ${s.timing}</div>
-        </div>
-        <span style="color:#999" id="supp-chev-${i}">▼</span>
-      </button>
-      <div id="supp-body-${i}" style="display:none" class="supp-body">
-        <div class="supp-row"><strong>Dose :</strong> ${s.dose}</div>
-        <div class="supp-row"><strong>Pourquoi :</strong> ${s.why}</div>
+      <div class="food-cat-header" onclick="toggleFood('${cat.id}')">
+        <span class="food-cat-icon">${cat.icon}</span>
+        <span class="food-cat-name">${cat.name}</span>
+        <span class="food-cat-count">${cat.items.length}</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="food-cat-body" id="food-body-${cat.id}">
+        <ul class="food-list">
+          ${cat.items.map(item => `
+            <li class="food-item${isAvoid ? ' food-avoid' : ''}">
+              <div class="food-item-dot"></div>
+              <div>
+                <div class="food-item-name">${item.name}</div>
+                ${item.note ? `<div class="food-item-note">${item.note}</div>` : ''}
+              </div>
+            </li>`).join('')}
+        </ul>
       </div>`;
     container.appendChild(div);
   });
+  document.getElementById('food-body-prioritize').classList.add('open');
 }
 
-function toggleSupp(i) {
-  const body = document.getElementById('supp-body-' + i);
-  const chev = document.getElementById('supp-chev-' + i);
-  const open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : 'block';
-  chev.textContent = open ? '▼' : '▲';
+function toggleFood(id) {
+  const body = document.getElementById(`food-body-${id}`);
+  body.classList.toggle('open');
+  body.previousElementSibling.classList.toggle('expanded');
 }
 
-function renderFoods() {
-  const container = document.getElementById('food-items');
-  FOODS.forEach((f, i) => {
-    const div = document.createElement('div');
-    div.className = 'food-card';
-    div.innerHTML = `
-      <button class="food-header" onclick="toggleFood(${i})">
-        <span class="food-cat" style="color:${f.color}">${f.cat}</span>
-        <span style="color:#999" id="food-chev-${i}">▼</span>
-      </button>
-      <div id="food-body-${i}" style="display:none" class="food-body">
-        <div>
-          <div class="food-col-title" style="color:#2E7D32">✅ Prioritaire</div>
-          ${f.good.map(item => `<div class="food-item">• ${item}</div>`).join('')}
-        </div>
-        <div>
-          <div class="food-col-title" style="color:#E65100">⚠️ Limiter</div>
-          ${f.limit.map(item => `<div class="food-item" style="color:#666">• ${item}</div>`).join('')}
-        </div>
-      </div>`;
-    container.appendChild(div);
+function renderRules() {
+  document.getElementById('rules-list').innerHTML = RULES.map(r => `
+    <div class="rule-card">
+      <span class="rule-icon">${r.icon}</span>
+      <div class="rule-text">
+        <div class="rule-title">${r.title}</div>
+        <div class="rule-desc">${r.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function switchPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+}
+
+/* SERVICE WORKER */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
 
-function toggleFood(i) {
-  const body = document.getElementById('food-body-' + i);
-  const chev = document.getElementById('food-chev-' + i);
-  const open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : 'grid';
-  chev.textContent = open ? '▼' : '▲';
-}
-
-function renderSnacks() {
-  const container = document.getElementById('snack-items');
-  SNACKS.forEach(s => {
-    const div = document.createElement('div');
-    div.className = 'snack-card';
-    div.innerHTML = `<span class="snack-icon">${s.icon}</span><span class="snack-text">${s.text}</span>`;
-    container.appendChild(div);
-  });
-}
-
-// ── NAV ───────────────────────────────────────────────────────────────────────
-function showTab(tabId, btn, color) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.style.background = 'transparent'; b.style.color = '#666'; });
-  document.getElementById(tabId).classList.add('active');
-  btn.classList.add('active');
-  btn.style.background = color;
-  btn.style.color = 'white';
-}
-
-function showWeek(idx, btn, color) {
-  document.querySelectorAll('.week-btn').forEach(b => { b.classList.remove('active'); b.style.background = '#F0EBE3'; b.style.color = '#666'; });
-  btn.classList.add('active');
-  btn.style.background = color;
-  btn.style.color = 'white';
-  renderWeek(idx);
-}
-
-// ── INIT ──────────────────────────────────────────────────────────────────────
-renderWeek(0);
-renderChecklist();
+/* INIT */
+renderHeader();
+renderToday();
 renderSupplements();
-renderFoods();
-renderSnacks();
+renderFood();
+renderRules();
 </script>
+
 </body>
 </html>
